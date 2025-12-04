@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Snowcams — Simple YouTube embeds</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding:16px; background:#f7f7f7; color:#111; }
+    h1 { font-size:18px; margin:0 0 12px; }
+    .grid { display:grid; gap:12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+    .video-wrapper { position: relative; width: 100%; padding-bottom: 56.25%; background:#000; overflow:hidden; border-radius:6px; box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+    .video-wrapper img, .video-wrapper iframe { position:absolute; top:0; left:0; width:100%; height:100%; object-fit:cover; border:0; display:block; }
+    .play-overlay { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:72px; height:48px; background:rgba(0,0,0,0.6); border-radius:6px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:3; }
+    .play-overlay:after { content:""; display:block; margin-left:6px; border-style:solid; border-width:10px 0 10px 16px; border-color: transparent transparent transparent #fff; }
+    .open-link { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); background:rgba(0,0,0,0.6); color:#fff; padding:8px 12px; border-radius:6px; text-decoration:none; z-index:3; display:none; }
+    .caption { font-size:13px; margin:8px 0 0; color:#444; }
+  </style>
+</head>
+<body>
+  <h1>Snowcams — Click a thumbnail to play</h1>
+  <div class="grid">
+    <!-- Video 1 -->
+    <div class="video-wrapper" data-youtube-id="_wOIgFEMypY" role="button" aria-label="Play video 1" tabindex="0">
+      <img alt="Video thumbnail" src="https://i.ytimg.com/vi/_wOIgFEMypY/hqdefault.jpg">
+      <div class="play-overlay" aria-hidden="true"></div>
+      <a class="open-link" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+    </div>
+
+    <!-- Video 2 -->
+    <div class="video-wrapper" data-youtube-id="8w4tZE2k7AE" role="button" aria-label="Play video 2" tabindex="0">
+      <img alt="Video thumbnail" src="https://i.ytimg.com/vi/8w4tZE2k7AE/hqdefault.jpg">
+      <div class="play-overlay" aria-hidden="true"></div>
+      <a class="open-link" target="_blank" rel="noopener noreferrer">Open on YouTube</a>
+    </div>
+  </div>
+
+  <p class="caption">If the video won't play inline, click "Open on YouTube".</p>
+
+  <noscript>
+    <p>JavaScript is required to replace the thumbnail with the player. Open the videos directly:</p>
+    <ul>
+      <li><a href="https://www.youtube.com/watch?v=_wOIgFEMypY" target="_blank" rel="noopener noreferrer">Video _wOIgFEMypY</a></li>
+      <li><a href="https://www.youtube.com/watch?v=8w4tZE2k7AE" target="_blank" rel="noopener noreferrer">Video 8w4tZE2k7AE</a></li>
+    </ul>
+  </noscript>
+
+  <script>
+    // Inline script — no separate file required.
+    (function () {
+      function createIframe(id) {
+        const src = 'https://www.youtube-nocookie.com/embed/' + id + '?rel=0&modestbranding=1&autoplay=1';
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.title = 'YouTube video ' + id;
+        iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+        iframe.setAttribute('allowfullscreen', '');
+        iframe.loading = 'lazy';
+        return iframe;
+      }
+
+      function attachHandlers() {
+        const wrappers = document.querySelectorAll('.video-wrapper[data-youtube-id]');
+        wrappers.forEach(wrap => {
+          const id = wrap.getAttribute('data-youtube-id');
+          const img = wrap.querySelector('img');
+          const overlay = wrap.querySelector('.play-overlay');
+          const openLink = wrap.querySelector('.open-link');
+          if (openLink) openLink.href = 'https://www.youtube.com/watch?v=' + id;
+
+          function play() {
+            // Replace contents with iframe
+            wrap.innerHTML = '';
+            wrap.appendChild(createIframe(id));
+          }
+
+          // Click or keyboard
+          overlay.addEventListener('click', play);
+          wrap.addEventListener('click', function (e) {
+            // don't double-handle if overlay handled it
+            if (e.target === overlay) return;
+            play();
+          }, { once: true });
+
+          wrap.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              play();
+            }
+          });
+
+          // If user right-clicks or wants to open on YouTube, show link on long-press on touch device:
+          wrap.addEventListener('contextmenu', function (ev) {
+            ev.preventDefault();
+            if (openLink) {
+              openLink.style.display = 'block';
+              setTimeout(() => { if (openLink) openLink.style.display = 'none'; }, 3000);
+            }
+          });
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachHandlers);
+      } else {
+        attachHandlers();
+      }
+    })();
+  </script>
+</body>
+</html>
